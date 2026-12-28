@@ -241,6 +241,8 @@ button:focus-visible,
   background: #234640;
   padding: 4px 7px;
   font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .coach .coachText {
   padding: 2px 3px;
