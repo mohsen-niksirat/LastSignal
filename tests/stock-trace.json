@@ -1,0 +1,983 @@
+[
+  [
+    {
+      "frame": 600,
+      "player": [
+        17.2461,
+        46.037,
+        100
+      ],
+      "elapsed": 10,
+      "level": 1,
+      "kills": 6,
+      "xp": 2,
+      "wave": 1,
+      "coins": 1,
+      "active": [
+        3,
+        0,
+        6
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 0,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 13,
+        "xpNearby": 1
+      }
+    },
+    {
+      "frame": 1200,
+      "player": [
+        36.5658,
+        30.451,
+        100
+      ],
+      "elapsed": 20,
+      "level": 1,
+      "kills": 12,
+      "xp": 2,
+      "wave": 1,
+      "coins": 1,
+      "active": [
+        6,
+        1,
+        15
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 0,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 25,
+        "xpNearby": 1
+      }
+    },
+    {
+      "frame": 1800,
+      "player": [
+        11.8045,
+        32.1978,
+        85
+      ],
+      "elapsed": 30,
+      "level": 2,
+      "kills": 18,
+      "xp": 1,
+      "wave": 2,
+      "coins": 1,
+      "active": [
+        11,
+        1,
+        22
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 40,
+        "xpNearby": 1,
+        "wave": 1,
+        "hurt": 1,
+        "level": 1,
+        "upgradeChosen": 1,
+        "cacheSpawn": 1
+      }
+    },
+    {
+      "frame": 2400,
+      "player": [
+        33.121,
+        44.9171,
+        34
+      ],
+      "elapsed": 40,
+      "level": 2,
+      "kills": 23,
+      "xp": 5,
+      "wave": 2,
+      "coins": 1,
+      "active": [
+        26,
+        0,
+        27
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 55,
+        "xpNearby": 1,
+        "wave": 1,
+        "hurt": 6,
+        "level": 1,
+        "upgradeChosen": 1,
+        "cacheSpawn": 1,
+        "drone": 1
+      }
+    },
+    {
+      "frame": 3000,
+      "player": [
+        22.8994,
+        22.2965,
+        16
+      ],
+      "elapsed": 50,
+      "level": 3,
+      "kills": 30,
+      "xp": 7,
+      "wave": 3,
+      "coins": 2,
+      "active": [
+        43,
+        1,
+        27
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 1
+      },
+      "events": {
+        "fire": 71,
+        "xpNearby": 1,
+        "wave": 2,
+        "hurt": 8,
+        "level": 2,
+        "upgradeChosen": 2,
+        "cacheSpawn": 1,
+        "drone": 3
+      }
+    },
+    {
+      "frame": 3600,
+      "player": [
+        18.3578,
+        46.7003,
+        16
+      ],
+      "elapsed": 60,
+      "level": 3,
+      "kills": 36,
+      "xp": 13,
+      "wave": 3,
+      "coins": 3,
+      "active": [
+        62,
+        0,
+        30
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 1
+      },
+      "events": {
+        "fire": 86,
+        "xpNearby": 1,
+        "wave": 2,
+        "hurt": 8,
+        "level": 2,
+        "upgradeChosen": 2,
+        "cacheSpawn": 1,
+        "drone": 3
+      }
+    },
+    {
+      "frame": 4200,
+      "player": [
+        36.0327,
+        29.2713,
+        16
+      ],
+      "elapsed": 70,
+      "level": 4,
+      "kills": 43,
+      "xp": 6,
+      "wave": 4,
+      "coins": 4,
+      "active": [
+        90,
+        0,
+        35
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 101,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 8,
+        "level": 3,
+        "upgradeChosen": 3,
+        "cacheSpawn": 1,
+        "drone": 4
+      }
+    },
+    {
+      "frame": 4800,
+      "player": [
+        11.5676,
+        33.4705,
+        42
+      ],
+      "elapsed": 80,
+      "level": 5,
+      "kills": 51,
+      "xp": 1,
+      "wave": 4,
+      "coins": 6,
+      "active": [
+        90,
+        0,
+        37
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 117,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 9,
+        "level": 4,
+        "upgradeChosen": 4,
+        "cacheSpawn": 1,
+        "drone": 7,
+        "repairDrop": 1
+      }
+    },
+    {
+      "frame": 5400,
+      "player": [
+        34.0428,
+        44.0081,
+        42
+      ],
+      "elapsed": 90,
+      "level": 5,
+      "kills": 55,
+      "xp": 12,
+      "wave": 4,
+      "coins": 9,
+      "active": [
+        91,
+        0,
+        34
+      ],
+      "boss": 180,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 132,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 9,
+        "level": 4,
+        "upgradeChosen": 4,
+        "cacheSpawn": 1,
+        "drone": 7,
+        "repairDrop": 1,
+        "boss": 1
+      }
+    },
+    {
+      "frame": 6000,
+      "player": [
+        21.6235,
+        22.5155,
+        42
+      ],
+      "elapsed": 100,
+      "level": 5,
+      "kills": 63,
+      "xp": 18,
+      "wave": 4,
+      "coins": 10,
+      "active": [
+        93,
+        1,
+        42
+      ],
+      "boss": 180,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 148,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 9,
+        "level": 4,
+        "upgradeChosen": 4,
+        "cacheSpawn": 1,
+        "drone": 8,
+        "repairDrop": 1,
+        "boss": 1,
+        "bossWarn": 2
+      }
+    },
+    {
+      "frame": 6600,
+      "player": [
+        19.5299,
+        47.2499,
+        24
+      ],
+      "elapsed": 110,
+      "level": 6,
+      "kills": 71,
+      "xp": 8,
+      "wave": 4,
+      "coins": 15,
+      "active": [
+        91,
+        0,
+        44
+      ],
+      "boss": 136.6,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 1,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 163,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 11,
+        "level": 5,
+        "upgradeChosen": 5,
+        "cacheSpawn": 1,
+        "drone": 11,
+        "repairDrop": 1,
+        "boss": 1,
+        "bossWarn": 4,
+        "nova": 1
+      }
+    },
+    {
+      "frame": 7200,
+      "player": [
+        35.385,
+        28.1504,
+        9
+      ],
+      "elapsed": 120,
+      "level": 6,
+      "kills": 77,
+      "xp": 16,
+      "wave": 4,
+      "coins": 16,
+      "active": [
+        92,
+        0,
+        49
+      ],
+      "boss": 136.6,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 1,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 178,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 12,
+        "level": 5,
+        "upgradeChosen": 5,
+        "cacheSpawn": 1,
+        "drone": 11,
+        "repairDrop": 1,
+        "boss": 1,
+        "bossWarn": 6,
+        "nova": 3
+      }
+    },
+    {
+      "frame": 7718,
+      "player": [
+        12.9077,
+        41.1935,
+        0
+      ],
+      "elapsed": 128.6333,
+      "level": 6,
+      "kills": 84,
+      "xp": 16,
+      "wave": 4,
+      "coins": 16,
+      "active": [
+        94,
+        0,
+        60
+      ],
+      "boss": 136.6,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 1,
+        "speed": 0,
+        "armor": 1,
+        "magnet": 2
+      },
+      "events": {
+        "fire": 192,
+        "xpNearby": 1,
+        "wave": 3,
+        "hurt": 13,
+        "level": 5,
+        "upgradeChosen": 5,
+        "cacheSpawn": 1,
+        "drone": 11,
+        "repairDrop": 1,
+        "boss": 1,
+        "bossWarn": 8,
+        "nova": 4,
+        "failed": 1
+      }
+    }
+  ],
+  [
+    {
+      "frame": 600,
+      "player": [
+        17.2461,
+        46.037,
+        100
+      ],
+      "elapsed": 10,
+      "level": 1,
+      "kills": 6,
+      "xp": 2,
+      "wave": 1,
+      "coins": 0,
+      "active": [
+        6,
+        1,
+        8
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 0,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 13,
+        "xpNearby": 1
+      }
+    },
+    {
+      "frame": 1200,
+      "player": [
+        36.5658,
+        30.451,
+        100
+      ],
+      "elapsed": 20,
+      "level": 1,
+      "kills": 12,
+      "xp": 5,
+      "wave": 1,
+      "coins": 0,
+      "active": [
+        12,
+        0,
+        13
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 0,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 27,
+        "xpNearby": 1
+      }
+    },
+    {
+      "frame": 1800,
+      "player": [
+        11.8045,
+        32.1978,
+        74
+      ],
+      "elapsed": 30,
+      "level": 2,
+      "kills": 19,
+      "xp": 3,
+      "wave": 2,
+      "coins": 0,
+      "active": [
+        18,
+        0,
+        21
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 43,
+        "xpNearby": 1,
+        "level": 1,
+        "upgradeChosen": 1,
+        "drone": 2,
+        "hurt": 2,
+        "wave": 1
+      }
+    },
+    {
+      "frame": 2400,
+      "player": [
+        33.121,
+        44.9171,
+        52
+      ],
+      "elapsed": 40,
+      "level": 2,
+      "kills": 27,
+      "xp": 8,
+      "wave": 2,
+      "coins": 2,
+      "active": [
+        31,
+        0,
+        28
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 58,
+        "xpNearby": 1,
+        "level": 1,
+        "upgradeChosen": 1,
+        "drone": 2,
+        "hurt": 4,
+        "wave": 1,
+        "cacheSpawn": 1
+      }
+    },
+    {
+      "frame": 2809,
+      "player": [
+        11.8773,
+        31.9068,
+        0
+      ],
+      "elapsed": 46.8167,
+      "level": 3,
+      "kills": 30,
+      "xp": 8,
+      "wave": 2,
+      "coins": 3,
+      "active": [
+        48,
+        0,
+        27
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 1,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 69,
+        "xpNearby": 1,
+        "level": 2,
+        "upgradeChosen": 2,
+        "drone": 9,
+        "hurt": 8,
+        "wave": 1,
+        "cacheSpawn": 1,
+        "nova": 1,
+        "failed": 1
+      }
+    }
+  ],
+  [
+    {
+      "frame": 600,
+      "player": [
+        17.2461,
+        46.037,
+        74
+      ],
+      "elapsed": 10,
+      "level": 2,
+      "kills": 5,
+      "xp": 0,
+      "wave": 1,
+      "coins": 2,
+      "active": [
+        23,
+        0,
+        3
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 11,
+        "xpNearby": 1,
+        "hurt": 2,
+        "level": 1,
+        "upgradeChosen": 1
+      }
+    },
+    {
+      "frame": 1200,
+      "player": [
+        36.5658,
+        30.451,
+        48
+      ],
+      "elapsed": 20,
+      "level": 2,
+      "kills": 11,
+      "xp": 2,
+      "wave": 1,
+      "coins": 3,
+      "active": [
+        47,
+        0,
+        9
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 26,
+        "xpNearby": 1,
+        "hurt": 4,
+        "level": 1,
+        "upgradeChosen": 1
+      }
+    },
+    {
+      "frame": 1800,
+      "player": [
+        11.8045,
+        32.1978,
+        22
+      ],
+      "elapsed": 30,
+      "level": 2,
+      "kills": 17,
+      "xp": 8,
+      "wave": 1,
+      "coins": 4,
+      "active": [
+        67,
+        0,
+        12
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 1,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 42,
+        "xpNearby": 1,
+        "hurt": 6,
+        "level": 1,
+        "upgradeChosen": 1,
+        "drone": 1
+      }
+    },
+    {
+      "frame": 2400,
+      "player": [
+        33.121,
+        44.9171,
+        22
+      ],
+      "elapsed": 40,
+      "level": 3,
+      "kills": 22,
+      "xp": 1,
+      "wave": 2,
+      "coins": 4,
+      "active": [
+        85,
+        0,
+        17
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 2,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 57,
+        "xpNearby": 1,
+        "hurt": 6,
+        "level": 2,
+        "upgradeChosen": 2,
+        "drone": 2,
+        "wave": 1
+      }
+    },
+    {
+      "frame": 3000,
+      "player": [
+        22.8994,
+        22.2965,
+        9
+      ],
+      "elapsed": 50,
+      "level": 3,
+      "kills": 33,
+      "xp": 10,
+      "wave": 2,
+      "coins": 5,
+      "active": [
+        85,
+        0,
+        28
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 2,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 72,
+        "xpNearby": 1,
+        "hurt": 7,
+        "level": 2,
+        "upgradeChosen": 2,
+        "drone": 9,
+        "wave": 1,
+        "cacheSpawn": 1
+      }
+    },
+    {
+      "frame": 3600,
+      "player": [
+        18.3578,
+        46.7003,
+        9
+      ],
+      "elapsed": 60,
+      "level": 3,
+      "kills": 40,
+      "xp": 10,
+      "wave": 2,
+      "coins": 6,
+      "active": [
+        85,
+        1,
+        37
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 2,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 0
+      },
+      "events": {
+        "fire": 88,
+        "xpNearby": 1,
+        "hurt": 7,
+        "level": 2,
+        "upgradeChosen": 2,
+        "drone": 9,
+        "wave": 1,
+        "cacheSpawn": 1
+      }
+    },
+    {
+      "frame": 4200,
+      "player": [
+        36.0327,
+        29.2713,
+        9
+      ],
+      "elapsed": 70,
+      "level": 4,
+      "kills": 46,
+      "xp": 9,
+      "wave": 3,
+      "coins": 7,
+      "active": [
+        101,
+        0,
+        38
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 2,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 1
+      },
+      "events": {
+        "fire": 103,
+        "xpNearby": 1,
+        "hurt": 7,
+        "level": 3,
+        "upgradeChosen": 3,
+        "drone": 10,
+        "wave": 2,
+        "cacheSpawn": 1
+      }
+    },
+    {
+      "frame": 4221,
+      "player": [
+        36.7106,
+        30.837,
+        0
+      ],
+      "elapsed": 70.35,
+      "level": 4,
+      "kills": 46,
+      "xp": 9,
+      "wave": 3,
+      "coins": 7,
+      "active": [
+        102,
+        0,
+        38
+      ],
+      "boss": null,
+      "weapons": {
+        "pulse": 1,
+        "drone": 2,
+        "nova": 0,
+        "speed": 0,
+        "armor": 0,
+        "magnet": 1
+      },
+      "events": {
+        "fire": 104,
+        "xpNearby": 1,
+        "hurt": 8,
+        "level": 3,
+        "upgradeChosen": 3,
+        "drone": 10,
+        "wave": 2,
+        "cacheSpawn": 1,
+        "failed": 1
+      }
+    }
+  ]
+]

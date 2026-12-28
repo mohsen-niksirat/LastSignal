@@ -1,0 +1,5 @@
+baseline/
+dist/
+node_modules/
+tests/artifacts/
+*.zip

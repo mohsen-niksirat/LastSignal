@@ -1,0 +1,48 @@
+// Optional events share readable danger shapes with boss strikes but have
+// different movement, distance, timing and look in each neighborhood.
+export const incidents = [
+  {
+    x: 34,
+    z: 37,
+    variant: 0,
+    name: "منشورِ سرکش",
+    cue: "پرتوِ منشور · از پهلوی نوار بیرون برو",
+    tint: "#9cdefe",
+    hp: 82,
+    speed: 2.7,
+    recovery: 3.1,
+    windup: 1.25,
+    attack: { shape: "lane", length: 10.5, width: 2.5, damage: 18 },
+  },
+  {
+    x: 14,
+    z: 34,
+    variant: 1,
+    name: "ناقوسِ معیوب",
+    cue: "حلقهٔ اخلال · از ناحیهٔ روشن بیرون بزن",
+    tint: "#ffcf81",
+    hp: 90,
+    speed: 2.48,
+    recovery: 3.25,
+    windup: 1.35,
+    attack: { shape: "annulus", inner: 1.65, radius: 5.1, damage: 21 },
+  },
+  {
+    x: 34,
+    z: 30,
+    variant: 2,
+    name: "جاروبگرِ فرکانس",
+    cue: "جاروبِ کوتاه · از گوهٔ روشن بیرون برو",
+    tint: "#dcb5ff",
+    hp: 84,
+    speed: 2.58,
+    recovery: 3.35,
+    windup: 1.32,
+    attack: {
+      shape: "sector",
+      radius: 8.5,
+      halfAngle: Math.PI * 0.25,
+      damage: 20,
+    },
+  },
+];

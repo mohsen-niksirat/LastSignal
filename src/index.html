@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>سیگنال آخر · LAST SIGNAL</title>
+    <!-- GAME_STYLES -->
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div class="identity">
+          <span class="glyph" aria-hidden="true">⌁</span
+          ><span
+            ><span class="signal" dir="ltr">LAST SIGNAL</span>سیگنال آخر</span
+          >
+        </div>
+        <div class="tools">
+          <button type="button" id="quality" aria-label="کیفیت تصویر">
+            تصویر: خودکار</button
+          ><button
+            type="button"
+            id="mute"
+            aria-pressed="false"
+            aria-label="صدا"
+          >
+            صدا: خاموش</button
+          ><button type="button" id="pause" aria-label="مکث" disabled>Ⅱ</button>
+        </div>
+      </header>
+      <div class="arena" id="arena">
+        <div id="impactRim" class="impactRim" aria-hidden="true" hidden></div>
+        <div id="gfx" tabindex="0" aria-label="میدان بازی"></div>
+        <div id="waveSignal" class="waveSignal" aria-hidden="true" hidden>
+          <span id="waveSignalText"></span>
+        </div>
+        <div class="hud" id="hud" hidden>
+          <div class="cluster">
+            <div class="hud-title" id="district"></div>
+            <small id="health"></small>
+            <div class="meter" role="presentation"><i id="healthFill"></i></div>
+          </div>
+          <div class="timer">
+            <strong class="clock" id="clock" dir="ltr">00:00</strong
+            ><small id="wave" class="wave"></small>
+          </div>
+          <div class="cluster">
+            <div class="hud-title" id="levelLabel"></div>
+            <small class="stats"
+              ><span id="kills"></span><span class="coins" id="runCoins"></span
+              ><span class="cacheText" id="cacheText"></span
+            ></small>
+            <div class="meter xp" role="presentation"><i id="xpFill"></i></div>
+          </div>
+          <div id="dailyHud" class="dailyHud" hidden>
+            <strong id="dailyHudGoal"></strong
+            ><span class="dailyHudLimit"
+              >مهلت: <bdi id="dailyHudClock" dir="ltr">03:00</bdi></span
+            >
+          </div>
+          <div id="routeHud" class="routeHud" hidden>
+            <strong id="routeGoal"></strong><small id="routeGate"></small>
+            <small id="dispatchGoal" hidden></small>
+            <small id="incidentHud" aria-hidden="true" hidden></small>
+          </div>
+        </div>
+        <div id="routePin" class="routePin" aria-hidden="true" hidden>
+          <i></i><b></b>
+        </div>
+        <div id="routePinAlt" class="routePin" aria-hidden="true" hidden>
+          <i></i><b></b>
+        </div>
+        <div
+          id="dispatchPin"
+          class="routePin dispatchPin"
+          aria-hidden="true"
+          hidden
+        >
+          <i></i><b></b>
+        </div>
+        <div
+          id="incidentPin"
+          class="routePin incidentPin"
+          aria-hidden="true"
+          hidden
+        >
+          <i></i><b></b>
+        </div>
+        <div class="stick" id="stick" hidden><i></i></div>
+        <div class="coach" id="coach" hidden>
+          <span id="coachText" class="coachText"></span
+          ><button
+            type="button"
+            id="skipCoach"
+            aria-label="خاموش‌کردن راهنمای شروع"
+          >
+            رد راهنما
+          </button>
+        </div>
+        <div class="radios" id="radio" hidden>
+          <span class="radioGlyph">⌁</span>
+          <div>
+            <strong id="radioName"></strong><small id="radioBody"></small>
+          </div>
+        </div>
+        <div class="notch" id="notch" hidden></div>
+        <div class="bossEdge" id="bossEdge" aria-hidden="true" hidden>
+          <i></i><span>جهتِ باس</span>
+        </div>
+        <div class="dialog" id="dialog">
+          <section
+            class="sheet"
+            id="sheet"
+            aria-labelledby="sheetTitle"
+            tabindex="-1"
+          ></section>
+        </div>
+        <span id="announcer" class="sr" aria-live="polite"></span>
+      </div>
+      <footer class="foot">
+        <span id="footHint">یک انگشت برای حرکت، حمله خودکار</span
+        ><span id="rendererStatus"></span>
+      </footer>
+      <div id="saveStatus" class="saveStatus" role="status" hidden></div>
+    </main>
+    <template id="cityTitleArt">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 800 520"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        focusable="false"
+        class="cityTitleArt"
+      >
+        <defs>
+          <linearGradient
+            id="citySky"
+            x2="0"
+            y2="1"
+            gradientUnits="objectBoundingBox"
+          >
+            <stop stop-color="#111c38" />
+            <stop offset=".76" stop-color="#563449" />
+            <stop offset="1" stop-color="#795050" />
+          </linearGradient>
+          <linearGradient id="cityRoad" x2="0" y2="1">
+            <stop stop-color="#36515c" />
+            <stop offset="1" stop-color="#121e32" />
+          </linearGradient>
+          <radialGradient id="cityDawn">
+            <stop stop-color="#f3aa68" stop-opacity=".45" />
+            <stop offset="1" stop-color="#ed8a68" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="cityHaze" x2="1" y2="0">
+            <stop stop-color="#b57175" stop-opacity="0" />
+            <stop offset=".55" stop-color="#be8985" stop-opacity=".34" />
+            <stop offset="1" stop-color="#b57175" stop-opacity="0" />
+          </linearGradient>
+          <pattern
+            id="cityWindows"
+            width="15"
+            height="15"
+            patternUnits="userSpaceOnUse"
+          >
+            <path d="M3 4h5v2H3zM9 10h3v3H9z" fill="#b08986" opacity=".32" />
+          </pattern>
+        </defs>
+        <path fill="url(#citySky)" d="M0 0h800v520H0z" />
+        <ellipse fill="url(#cityDawn)" cx="542" cy="271" rx="268" ry="173" />
+        <g fill="#e8bdaa" opacity=".62">
+          <circle cx="83" cy="84" r="1.4" />
+          <circle cx="136" cy="120" r="1.8" />
+          <circle cx="272" cy="70" r="1" />
+          <circle cx="352" cy="99" r="1.4" />
+          <circle cx="467" cy="67" r="1.3" />
+          <circle cx="581" cy="106" r="1" />
+          <circle cx="725" cy="52" r="1.4" />
+          <circle cx="754" cy="132" r="1.7" />
+          <circle cx="623" cy="57" r="1.2" />
+          <circle cx="495" cy="130" r="1.1" />
+          <circle cx="97" cy="154" r="1.25" />
+        </g>
+        <path
+          d="M565 90a51 51 0 1 0 27 87A51 51 0 0 1 565 90Z"
+          fill="#f5c6a3"
+          opacity=".8"
+        />
+        <path
+          d="M0 277 89 216l74 25 54-42 114 55 90-69 76 51 71-20 58-40 69 54 67-38 38 23v140H0z"
+          fill="#292b48"
+        />
+        <path
+          d="M0 301 69 277l51 30 131-47 39 24 91 1 66-41 84 26 108-31 44 38 117-21v110H0z"
+          fill="#34354c"
+        />
+        <path d="M0 314H800v20H0zM0 290h800v5H0z" fill="url(#cityHaze)" />
+        <path
+          d="M0 349v-56h34v12h22v-27h26v51h22v-63h36v48h18v-29h22v35h43v-74h38v53h20v-37h37v58h35v-31h37v31h19v-50h38v25h26v-25h27v-34h27v31h32v-14h40v39h41v-50h29v57h42v-33h48v-31h50v86z"
+          fill="#212e43"
+        />
+        <path
+          d="M0 349v-56h34v12h22v-27h26v51h22v-63h36v48h18v-29h22v35h43v-74h38v53h20v-37h37v58h35v-31h37v31h19v-50h38v25h26v-25h27v-34h27v31h32v-14h40v39h41v-50h29v57h42v-33h48v-31h50v86z"
+          fill="url(#cityWindows)"
+        />
+        <g fill="#17263b" stroke="#546075" stroke-width="2">
+          <path d="M97 357v-81h111v81zm17-79v-31h79v31z" />
+          <path d="M330 360V235h71v125zM325 235l40-46 41 46z" />
+          <path d="M608 356h152l-48-28h-40z" />
+        </g>
+        <g fill="none" stroke="#70c3ce" stroke-opacity=".65" stroke-width="2">
+          <path d="M119 302h67m-67 19h67m-51-42v69m27-69v69" />
+          <path d="M140 258h35" />
+        </g>
+        <g stroke="#fac280" stroke-width="2" fill="#273340">
+          <circle cx="365" cy="268" r="24" />
+          <circle cx="365" cy="268" r="18" opacity=".5" />
+          <path d="M365 250v18l10 5m-26 43h33m-33 10h33" fill="none" />
+        </g>
+        <g fill="none" stroke-linejoin="round">
+          <path
+            d="M686 333l10-142 15 142m-23-30 19-23-16-25 14-26-11-16m-17 121h47"
+            stroke="#a486ad"
+            stroke-width="3"
+          />
+          <path
+            d="M675 223h46m-43 14h40m-22-46v-12"
+            stroke="#ddb1cd"
+            stroke-width="2"
+          />
+          <path
+            d="M677 204a24 24 0 0 1 40 0m-54-6a40 40 0 0 1 67 0m-81-5a54 54 0 0 1 94 0"
+            stroke="#ec9fd3"
+            stroke-opacity=".55"
+            stroke-width="2"
+          />
+        </g>
+        <circle cx="696" cy="178" r="4" fill="#ffaabd" />
+        <path
+          d="M0 380 146 347l190 10 93-13 181 16 190-8v168H0z"
+          fill="#121e30"
+        />
+        <path
+          d="M162 520 311 437l50-45 20-34 29 1 7 37-13 59-40 65z"
+          fill="url(#cityRoad)"
+          stroke="#52606e"
+          stroke-width="2"
+        />
+        <path
+          d="M290 520l87-78 23-54-3-29"
+          stroke="#f5b083"
+          stroke-width="2"
+          stroke-dasharray="17 13 8 9"
+          opacity=".69"
+          fill="none"
+        />
+        <path
+          d="M0 416 163 391l97 13M431 440l130-29 239 0M0 464l121-20 110 9"
+          fill="none"
+          stroke="#355266"
+          stroke-width="3"
+        />
+        <path
+          d="M76 429l74-10 35 4m303 25 61-16 144-3"
+          fill="none"
+          stroke="#67b9bb"
+          stroke-width="2"
+          opacity=".48"
+        />
+        <g transform="translate(385 428)">
+          <ellipse cy="14" rx="39" ry="9" fill="#0a1424" opacity=".7" />
+          <path d="M18 4 72 39 111 35 26-1z" fill="#ffbb80" opacity=".17" />
+          <circle
+            cx="-16"
+            cy="8"
+            r="8"
+            fill="#0c1726"
+            stroke="#77b8c0"
+            stroke-width="2"
+          />
+          <circle
+            cx="16"
+            cy="7"
+            r="8"
+            fill="#0c1726"
+            stroke="#77b8c0"
+            stroke-width="2"
+          />
+          <path d="M-20 2-10-5H15l11 6-3 4H1l-9 5h-10z" fill="#ed967c" />
+          <path d="M-7-5l7-12 9 1 6 10-5 5H0z" fill="#efb985" />
+          <circle cx="3" cy="-18" r="7" fill="#e9d4aa" />
+          <path d="M-26-8h15v13h-15zm45 7h8v4h-8z" fill="#9fe8d6" />
+        </g>
+      </svg>
+    </template>
+    <!-- GAME_SCRIPT -->
+  </body>
+</html>
