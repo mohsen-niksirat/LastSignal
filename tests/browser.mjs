@@ -89,7 +89,20 @@ try {
   function cdp(method, params = {}, sessionId) {
     return new Promise((resolve, reject) => {
       const id = ++number;
-      pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(Error(`CDP timeout: ${method}`));
+      }, 120000);
+      pending.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
       ws.send(JSON.stringify({ id, method, params, sessionId }));
     });
   }
@@ -834,7 +847,6 @@ try {
       flatten: true,
     });
     try {
-      await cdp("Runtime.enable", {}, peer);
       await cdp("Network.enable", {}, peer);
       await cdp(
         "Network.setBlockedURLs",
@@ -842,6 +854,7 @@ try {
         peer,
       );
       await cdp("Page.navigate", { url: game.href }, peer);
+      await cdp("Runtime.enable", {}, peer);
       await waitFor(
         async () =>
           (await js("document.body?.dataset.screen", peer)) === "menu",
