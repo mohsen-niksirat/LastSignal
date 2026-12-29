@@ -14,7 +14,7 @@
     "test:daily": "node tests/daily-matrix.mjs",
     "test:endurance": "node tests/endurance.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
-    "test:visual": "npm run build && node scripts/build.mjs --fixtures && CAPTURE_FIXTURES=1 node tests/browser.mjs",
+    "test:visual": "npm run build && node scripts/build.mjs --fixtures && node scripts/visual.mjs",
     "bake:decor": "node scripts/bake-decor.mjs"
   },
   "devDependencies": {

@@ -149,7 +149,10 @@ function rebuildView() {
 }
 function updateMotion() {
   run.motion = !isReducedMotion() && !save.readability;
-  if (!run.motion) run.particles.reset();
+  if (!run.motion) {
+    run.particles.reset();
+    run.juice.hitStop = 0;
+  }
   run.readable = save.readability;
   document.documentElement.dataset.readable = String(save.readability);
 }
@@ -248,6 +251,8 @@ function playSound(i, t) {
       aim: run.player.fireDir,
       pan: typeof t === "number" ? t : t?.pan,
       kind: t?.kind,
+      boss: t?.boss,
+      type: t?.type,
     });
 }
 function element(i, t, e) {
@@ -2804,6 +2809,10 @@ function frame(i) {
       announce("پایان مسیر \xB7 پژواک بیدار شد", 3.4),
       playSound("boss")),
       (accumulator += e));
+    if (run.juice.hitStop > 0 && run.motion && !run.readable) {
+      accumulator -= e * 0.84;
+      run.juice.hitStop = Math.max(0, run.juice.hitStop - e);
+    }
     let [c, h] = movementVector();
     for (; accumulator >= 1 / 60 && n++ < 4 && screen === "play";)
       (run.update(1 / 60, c, h), (accumulator -= 1 / 60));
@@ -2821,6 +2830,8 @@ function frame(i) {
           announce("کیفیت تصویر برای حرکت روان\u200Cتر کم شد."))));
   } else
     ((accumulator = 0),
+      (screen === "clear" || screen === "failed") &&
+        (run.juice.tick(run, e), (run.anim += e)),
       (screen === "menu" || screen === "story" || screen === "store") &&
         (run.anim += run.motion ? e * 0.83 : 0));
   let s = run.elapsed - run.waveAt;

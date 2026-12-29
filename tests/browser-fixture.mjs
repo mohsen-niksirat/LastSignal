@@ -419,3 +419,50 @@ window.warningFixture = (shape) =>
     name: "آزمون هشدار",
     hint: "از خطر دور شو.",
   });
+window.juiceCase = (mode = "low", map = 0) => {
+  renderTestCase(map, mode, "scenery", "reach");
+  run.spawnWait = 9999;
+  run.fireWait = 9999;
+  run.elapsed = 20;
+  const p = run.player;
+  p.x = 24.5;
+  p.z = 24.5;
+  p.dx = 1;
+  p.dz = 0;
+  const live = [
+    run.spawn(0, false, { x: 27.2, z: 23.4 }),
+    run.spawn(1, false, { x: 27.6, z: 25.8 }),
+    run.spawn(2, false, { x: 22.4, z: 26.2 }),
+    run.spawn(5, false, { x: 21.8, z: 22.6 }),
+  ];
+  for (const [type, x, z, sx, sz] of [
+    [0, 29.5, 21.6, 26, 22.8],
+    [3, 19.2, 21.2, 21.5, 22.4],
+    [1, 30.2, 27.4, 27.5, 26.2],
+  ]) {
+    const t = run.spawn(type, false, { x, z });
+    t.hp = 1;
+    run.damage(t, 80, sx, sz);
+  }
+  run.fire({ x: 28, z: 24.5 });
+  run.fireWait = 0.4;
+  for (const enemy of live) run.damage(enemy, 8, p.x, p.z);
+  run.weapons.nova = 2;
+  run.novaWait = 0;
+  run.arsenal.mines.push({ x: 27.8, z: 26.8, age: 1 });
+  run.arsenal.pop(run, run.arsenal.mines[0], 2);
+  run.juice.wallHit(run, 48.8, 22.5, 16, 0, "#a0ffe0");
+  run.juice.kick(1, 0.2, 0.3);
+  stepGame(2);
+  view.draw(run, 1 / 60, false);
+  updateHud();
+  updateRoutePin();
+  return {
+    decals: run.juice.decals.count,
+    debris: run.juice.debris.length,
+    corpses: run.juice.corpses.length,
+    bullets: run.bullets.count,
+    hitStop: run.juice.hitStop,
+    shake: run.juice.shakePower,
+  };
+};

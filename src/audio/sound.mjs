@@ -237,7 +237,13 @@ function makeEngineAudio(i) {
     h = 0,
     u = 0,
     d = 0,
-    g = 0;
+    g = 0,
+    jr = 0x51f15e,
+    lastWhiz = -1,
+    lastWall = -1,
+    lastFinisher = -1;
+  const jitter = () =>
+    (jr = (Math.imul(jr, 1664525) + 1013904223) >>> 0) / 4294967296;
   function x(b) {
     if (t === b && e) return;
     ((t = b), (e = b.createGain()), (e.gain.value = 1e-4));
@@ -278,6 +284,7 @@ function makeEngineAudio(i) {
       vol: L = 0.036,
       kind: I = "sine",
       pan: O = 0,
+      detune: J = 0.1,
     },
     D = !1,
   ) {
@@ -288,10 +295,11 @@ function makeEngineAudio(i) {
         typeof b.createStereoPanner == "function"
           ? b.createStereoPanner()
           : null;
+    const pitch = 1 + (jitter() * 2 - 1) * J;
     return (
       (R.type = I),
-      R.frequency.setValueAtTime(w, p),
-      R.frequency.exponentialRampToValueAtTime(M, p + T),
+      R.frequency.setValueAtTime(Math.max(20, w * pitch), p),
+      R.frequency.exponentialRampToValueAtTime(Math.max(20, M * pitch), p + T),
       F.gain.setValueAtTime(1e-4, p),
       F.gain.exponentialRampToValueAtTime(L, p + Math.min(0.028, T * 0.16)),
       F.gain.exponentialRampToValueAtTime(1e-4, p + T),
@@ -373,24 +381,145 @@ function makeEngineAudio(i) {
             !0,
           ) &&
           g++);
+      if (p - lastWhiz >= 0.07) {
+        lastWhiz = p;
+        m(M, {
+          h: 980,
+          end: 420,
+          at: p + 0.012,
+          length: 0.085,
+          vol: 0.013,
+          kind: "triangle",
+          pan: O,
+          detune: 0.14,
+        });
+      }
       return;
     }
     if (b === "enemyImpact") {
       const type = w.kind;
       const isOpen = type === "open";
       const isSteel = type === "steel";
+      const pan = w.pan || 0;
       const started = m(M, {
         h: isOpen ? 570 : isSteel ? 392 : 236,
         end: isOpen ? 187 : isSteel ? 101 : 83,
         length: isOpen ? 0.107 : 0.056,
         vol: isOpen ? 0.046 : isSteel ? 0.03 : 0.021,
         kind: isOpen || isSteel ? "triangle" : "sine",
-        pan: w.pan || 0,
+        pan,
+        detune: 0.12,
+      });
+      m(M, {
+        h: isOpen ? 150 : isSteel ? 128 : 118,
+        end: isOpen ? 70 : 62,
+        length: 0.085,
+        vol: isOpen ? 0.03 : 0.024,
+        kind: "sine",
+        pan,
+        detune: 0.1,
+      });
+      m(M, {
+        h: isSteel ? 520 : 430,
+        end: isSteel ? 180 : 130,
+        length: 0.042,
+        vol: isSteel ? 0.018 : 0.014,
+        kind: "triangle",
+        pan,
+        detune: 0.15,
       });
       if (started) {
         c = b;
         d++;
       }
+      return;
+    }
+    if (b === "wallHit") {
+      if (p - lastWall < 0.055) return;
+      lastWall = p;
+      const pan = w.pan || 0;
+      m(M, {
+        h: 1250,
+        end: 420,
+        length: 0.036,
+        vol: 0.022,
+        kind: "triangle",
+        pan,
+        detune: 0.15,
+      });
+      m(M, {
+        h: 240,
+        end: 110,
+        length: 0.05,
+        vol: 0.016,
+        kind: "sine",
+        pan,
+        detune: 0.12,
+      });
+      c = b;
+      d++;
+      return;
+    }
+    if (b === "shieldBlock") {
+      if (p - lastWall < 0.08) return;
+      lastWall = p;
+      m(M, {
+        h: 880,
+        end: 820,
+        length: 0.22,
+        vol: 0.03,
+        kind: "triangle",
+        detune: 0.08,
+      });
+      m(M, {
+        h: 1320,
+        end: 1280,
+        at: p + 0.01,
+        length: 0.16,
+        vol: 0.018,
+        kind: "sine",
+        detune: 0.08,
+      });
+      c = b;
+      d++;
+      return;
+    }
+    if (b === "finisher") {
+      const boss = Boolean(w.boss);
+      if (!boss && p - lastFinisher < 0.05) return;
+      lastFinisher = p;
+      const pan = w.pan || 0;
+      m(M, {
+        h: boss ? 96 : 122,
+        end: boss ? 30 : 40,
+        length: boss ? 0.42 : 0.26,
+        vol: boss ? 0.085 : 0.062,
+        kind: "sine",
+        pan,
+        detune: 0.08,
+      });
+      m(M, {
+        h: boss ? 210 : 250,
+        end: boss ? 58 : 72,
+        at: p + 0.008,
+        length: boss ? 0.24 : 0.15,
+        vol: boss ? 0.05 : 0.036,
+        kind: "triangle",
+        pan,
+        detune: 0.1,
+      });
+      m(M, {
+        h: 540,
+        end: 150,
+        at: p + 0.004,
+        length: 0.05,
+        vol: 0.02,
+        kind: "square",
+        pan,
+        detune: 0.14,
+      });
+      c = b;
+      d++;
       return;
     }
     let T = {

@@ -1,5 +1,11 @@
 # Last Signal release checks
 
+## Combat juice (8 pillars)
+
+- `tests/combat-juice.test.mjs` covers the bounded decal ring (96 entries, oldest dropped first), visual-only hit flash and knockback (simulation positions unchanged, boss knockback reduced), corpse wall clamping and debris settling, finisher hit-stop throttling (0.045 s normal, 0.11 s boss), reduced-motion/readability suppression with identical simulation state, seeded projectile spread that leaves the simulation RNG stream untouched, recoil/shake bounds and decay, wall-hit chip decals with throttled cues, and the four audio channels with bounded pitch jitter and throttling.
+- Spread (±1.5°) changes seeded bullet paths slightly: the 27-date daily matrix now clears 24/27 (previously 25/27; `LS-261230` Tower/Reach/build joins the two Tower/Guard scripted defeats). The daily assertion (>= 22) still passes; the 29 scripted playthroughs, 9 relay legs, 144-run soak (142 clears, 9/9 optional) and 90-pair endurance comparison (visible vs reduced) are unchanged.
+- WebGL keeps the stress scene at 57 draw calls: decals, debris, corpses, hit flashes and muzzle flashes are instanced into the existing particle mesh, and blast rings share the existing field-effect ring mesh. Canvas2D draws the same marks with primitives. Screenshots of both renderers were inspected; physical-phone feel and audio mix remain open.
+
 ## 3.19 per-lesson drill progress
 
 - Save schema moves to version 5 with a new `drill` array. Unit cases cover the sanitizer (duplicate removal, integers only, range 0-11, sorted), and the two profile-version assertions now expect 5.

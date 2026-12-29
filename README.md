@@ -11,6 +11,14 @@ A Persian-first, one-thumb survivor game. The distributable is `dist/Last-Signal
 4. On replaying a cleared district, an optional orange marker appears before the boss if you are not on a dispatch contract or Relief run. Touch the marker by steering over it to summon a frequency jammer. Mirror uses a lane, Clock uses a ring, and Tower uses a sweeping sector. Each comes with its own warning text and model. You can skip all three.
 5. Clear all three districts to unlock Blackout Patrol (گشت خاموشی) in the main menu. Link up to three stations in Clock Plaza, then hold on the green exit from 1:35. From 1:48, staying longer increases the score and adds marked voltage surges; extraction closes at 2:25. A failed or abandoned Patrol deposits no money and does not create a record.
 
+## Combat feel
+
+- Every attack has a visible kick and muzzle/release flash; pulse shots carry a small seeded spread (±1.5°) and tapered trails.
+- Hits flash the target white and push it back visually (bosses resist), with directional sparks; missed shots chip the arena walls and leave persistent scorch/chip marks.
+- Killing blows fling a corpse that slides, smears and thuds into walls, leave splatter and spent debris in a capped decal ring, add a brief hit-stop (longer on bosses) and a directional camera kick.
+- Combat audio uses four channels (fire + whiz, enemy hit, wall/shield clank, finisher boom) with per-trigger pitch jitter and throttling.
+- All of it is cosmetic: simulation state, balance and seeded runs are unchanged. Low-motion, high-readability and `prefers-reduced-motion` suppress shake, flashes and embellishments.
+
 ## New in 3.19
 
 - The dodge drill remembers which of its twelve lessons you have cleared. The lesson chooser puts a check next to a cleared lesson and the mark survives a reload, because it is stored with the profile (save version 5). Older profiles migrate on their own: coins, gems, outfits and campaign progress are kept.

@@ -40,7 +40,7 @@ try {
   const port = await new Promise((resolve, reject) => {
     const timer = setTimeout(
       () => reject(Error("Chrome debugger did not start")),
-      8000,
+      30000,
     );
     chrome.once("error", (err) => {
       clearTimeout(timer);
@@ -979,8 +979,11 @@ try {
       assert.equal(await js("audioTestState().field.lastCue"), "coilArc");
       assert.equal(await js("audioTestState().music.lastWarning"), "disc");
       assert.equal(await js("audioTestState().field.ducked"), true);
-      await sleep(260);
-      await js('warningFixture("lane");stepGame(4);');
+      await waitFor(async () => {
+        await js('warningFixture("lane");');
+        return (await js("audioTestState().music.lastWarning")) === "lane";
+      }, "warning cue after throttle");
+      await js("stepGame(4);");
       assert.equal(await js("audioTestState().music.lastWarning"), "lane");
       assert.match(
         await js('document.querySelector("#notch").textContent'),

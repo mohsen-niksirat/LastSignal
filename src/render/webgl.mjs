@@ -57,7 +57,16 @@ import {
   bulletColor,
   Sd,
   renderRandom,
+  mixHex,
 } from "./palette.mjs";
+
+import {
+  KNOCK_TIME,
+  SHAKE_TIME,
+  MAX_DECALS,
+  MAX_DEBRIS,
+  MAX_CORPSES,
+} from "../core/combat-juice.mjs";
 
 import { makeCanvasView } from "./canvas2d.mjs";
 
@@ -430,8 +439,13 @@ function makeWebGLView(i, t, e) {
       flatMaterial("#aeff87", { toneMapped: !1, fog: !1 }),
       90,
     ),
-    ke = ft(Md, flatMaterial("#ffffff", { toneMapped: !1, fog: !1 }), 100, !0),
-    ae = ft(Wr, flatMaterial("#fff", { toneMapped: !1, fog: !1 }), 180, !0);
+    ke = ft(Md, flatMaterial("#ffffff", { toneMapped: !1, fog: !1 }), 250, !0),
+    ae = ft(
+      Wr,
+      flatMaterial("#fff", { toneMapped: !1, fog: !1 }),
+      180 + MAX_DECALS + MAX_DEBRIS + MAX_CORPSES + 36,
+      !0,
+    );
   function Pe(P, tt, V, ot, rt, J, Z, ct, nt, C, W) {
     (h.position.set(V, ot, rt),
       h.rotation.set(J, Z, ct),
@@ -604,6 +618,24 @@ function makeWebGLView(i, t, e) {
     ((ht += (Rt - ht) * at), (ce += (it - ce) * at));
     let Pt = V ? 20.7 : nt.x,
       xt = V ? 2.25 : nt.z;
+    const juice = P.juice,
+      shaking =
+        !V &&
+        P.motion &&
+        !P.readable &&
+        juice &&
+        juice.shakeTime > 0 &&
+        juice.shakePower > 0,
+      shakeT = shaking ? juice.shakeTime / SHAKE_TIME : 0,
+      shakeAmp = shaking ? juice.shakePower * shakeT * shakeT : 0,
+      shakeX = shaking
+        ? juice.shakeX * shakeAmp + Math.sin(st * 211) * 0.22 * shakeAmp
+        : 0,
+      shakeZ = shaking
+        ? juice.shakeZ * shakeAmp + Math.cos(st * 173) * 0.22 * shakeAmp
+        : 0;
+    const kickX = V ? 0 : -nt.dx * (nt.recoilKick ?? 0) * 0.16,
+      kickZ = V ? 0 : -nt.dz * (nt.recoilKick ?? 0) * 0.16;
     (V
       ? ot
         ? (c.position.set(ht - 3.7, Z ? 11 : 9.3, ce + 17),
@@ -612,7 +644,9 @@ function makeWebGLView(i, t, e) {
           c.lookAt(ht, Z ? 0.2 : 1.25, ce - 1.3))
       : (c.position.set(ht, Z ? 25 : 24, ce + (Z ? 16 : 14)),
         c.lookAt(ht, 0, ce - (!Z && J < 380 ? 3.7 : 0))),
-      _.position.set(Pt, 0, xt),
+      (c.position.x += shakeX),
+      (c.position.z += shakeZ),
+      (_.position.set(Pt + kickX, 0, xt + kickZ)),
       _.rotation.set(
         0,
         V
@@ -626,7 +660,7 @@ function makeWebGLView(i, t, e) {
           ? "#ffc08c"
           : (skins[P.skin] ?? skins[0]).color,
       ),
-      Ct.position.set(Pt, 0.024, xt),
+      Ct.position.set(Pt + kickX, 0.024, xt + kickZ),
       (Ct.rotation.z = -_.rotation.y),
       (K.visible = !V),
       (K.rotation.y = Math.atan2(-nt.dz, nt.dx)),
@@ -634,8 +668,8 @@ function makeWebGLView(i, t, e) {
       (K.material.opacity = P.motion
         ? 0.59 + Math.min(0.21, Math.hypot(nt.vx, nt.vz) * 0.038)
         : 0.64),
-      T.position.set(Pt, 0.05, xt),
-      L.position.set(Pt, 2.43, xt),
+      T.position.set(Pt + kickX, 0.05, xt + kickZ),
+      L.position.set(Pt + kickX, 2.43, xt + kickZ),
       (L.visible = !V),
       (L.rotation.y = P.motion ? st * 1.3 : 0),
       T.scale.setScalar(
@@ -676,9 +710,11 @@ function makeWebGLView(i, t, e) {
         vi = P.motion ? Math.sin(st * 4 + Tt.poolSlot) * 0.053 : 0,
         Kr = Tt.rushPhase === 2 ? 0.73 : 1,
         recoil =
-          P.motion && !P.readable && Tt.hit > 0 ? (Tt.hit / 0.125) ** 2 : 0,
-        displayX = Tt.x + (Tt.impactX ?? 0) * recoil,
-        displayZ = Tt.z + (Tt.impactZ ?? 0) * recoil;
+          P.motion && !P.readable && Tt.knock > 0
+            ? (Tt.knock / KNOCK_TIME) ** 1.6
+            : 0,
+        displayX = Tt.x + (Tt.impactX ?? 0) * recoil * 1.8,
+        displayZ = Tt.z + (Tt.impactZ ?? 0) * recoil * 1.8;
       (Pe(
         ni,
         Bn,
@@ -697,8 +733,8 @@ function makeWebGLView(i, t, e) {
           Vr.set(
             Tt.rushPhase === 1
               ? "#ffd59e"
-              : P.motion && Tt.hit
-                ? "#fff0c7"
+              : P.motion && !P.readable && Tt.flash > 0
+                ? "#ffffff"
                 : "#ffffff",
           ),
         ));
@@ -752,28 +788,52 @@ function makeWebGLView(i, t, e) {
         _e.instanceMatrix.needsUpdate =
           !0));
     let $r = P.weapons.pulse;
+    const groundBase = groundBaseColors[P.map];
+    let ki = 0;
     for (let kt = 0; kt < W.count; kt++) {
       let Tt = W.at(kt),
         Le = Tt.r * 3.2,
         Bn = Math.hypot(Tt.vx, Tt.vz) || 1,
-        ni = Tt.rank >= 3 ? 1.27 : 0.73;
-      (Pe(
+        ni = Tt.rank >= 3 ? 1.27 : 0.73,
+        dx = Tt.vx / Bn,
+        dz = Tt.vz / Bn,
+        trail = 0.95 + Math.min(1.55, Bn * 0.055);
+      if (ki + 1 < 250) {
+        Pe(
+          ke,
+          ki,
+          Tt.x - dx * (ni * 0.22 + trail * 0.5),
+          0.43,
+          Tt.z - dz * (ni * 0.22 + trail * 0.5),
+          0,
+          Tt.dir,
+          0,
+          trail,
+          Le * 0.13,
+          Le * 0.2,
+        );
+        ke.setColorAt(
+          ki++,
+          Vr.set(mixHex(bulletColor(Tt.rank, Tt.rapid), groundBase, 0.42)),
+        );
+      }
+      Pe(
         ke,
-        kt,
-        Tt.x - (Tt.vx / Bn) * ni * 0.22,
+        ki,
+        Tt.x - dx * ni * 0.22,
         0.43,
-        Tt.z - (Tt.vz / Bn) * ni * 0.22,
+        Tt.z - dz * ni * 0.22,
         0,
         Tt.dir,
         0,
         ni,
         Le * 0.27,
         Le * 0.42,
-      ),
-        ke.setColorAt(kt, Vr.set(bulletColor(Tt.rank, Tt.rapid))));
+      );
+      ke.setColorAt(ki++, Vr.set(bulletColor(Tt.rank, Tt.rapid)));
     }
     if (
-      ((ke.count = W.count),
+      ((ke.count = ki),
       (ke.instanceColor.needsUpdate = ke.instanceMatrix.needsUpdate = !0),
       (ut.visible = !V && nt.fireFx > 0 && P.motion),
       ut.visible)
@@ -816,7 +876,137 @@ function makeWebGLView(i, t, e) {
       ),
         ae.setColorAt(kt, Vr.set(Tt.color)));
     }
-    ae.count = On;
+    let ai = On;
+    if (juice && P.motion && !P.readable && !V) {
+      const low = Ge === "low",
+        decalLimit = low
+          ? Math.min(64, juice.decals.count)
+          : juice.decals.count;
+      for (let di = 0; di < decalLimit && ai < 400; di++) {
+        const d = juice.decals.at(di);
+        if (d.kind === "ring") continue;
+        const size = d.r * (d.kind === "splatter" ? 1.05 : 1);
+        Pe(ae, ai, d.x, 0.014, d.z, 0, d.rot, 0, size, 0.012, size * d.stretch);
+        ae.setColorAt(
+          ai++,
+          Vr.set(
+            mixHex(
+              d.color,
+              groundBase,
+              d.kind === "scorch" ? 0.25 : d.kind === "ring" ? 0.45 : 0.62,
+            ),
+          ),
+        );
+      }
+      const debrisLimit = low
+        ? Math.min(32, juice.debris.length)
+        : juice.debris.length;
+      for (let bi = 0; bi < debrisLimit && ai < 400; bi++) {
+        const b = juice.debris[bi];
+        Pe(
+          ae,
+          ai,
+          b.x,
+          0.16,
+          b.z,
+          b.rot * 0.7,
+          b.rot,
+          b.rot * 0.4,
+          b.size,
+          b.size * 0.55,
+          b.size,
+        );
+        ae.setColorAt(ai++, Vr.set(mixHex(b.color, groundBase, 0.35)));
+      }
+      const corpseLimit = low
+        ? Math.min(12, juice.corpses.length)
+        : juice.corpses.length;
+      for (let ci = 0; ci < corpseLimit && ai < 400; ci++) {
+        const c = juice.corpses[ci];
+        const fade = Math.min(1, c.life / 0.16);
+        Pe(
+          ae,
+          ai,
+          c.x,
+          0.26,
+          c.z,
+          c.rot * 0.6,
+          c.rot,
+          c.rot * 0.35,
+          c.r * 1.55 * fade,
+          c.r * 0.8 * fade,
+          c.r * 1.15 * fade,
+        );
+        ae.setColorAt(ai++, Vr.set(mixHex(c.color, groundBase, 0.5)));
+      }
+      let flashes = 0;
+      const flashCap = low ? 16 : 32;
+      for (let kt = 0; kt < C.count && flashes < flashCap && ai < 400; kt++) {
+        const Tt = C.at(kt);
+        if (!(Tt.flash > 0)) continue;
+        const wn = Tt.r * (Tt.big ? 1.45 : 1.95);
+        const recoil =
+          Tt.knock > 0 ? (Tt.knock / KNOCK_TIME) ** 1.6 * 1.8 : 0;
+        Pe(
+          ae,
+          ai,
+          Tt.x + (Tt.impactX ?? 0) * recoil,
+          Tt.big ? 0.95 : 0.55,
+          Tt.z + (Tt.impactZ ?? 0) * recoil,
+          0,
+          st * 3,
+          0,
+          wn,
+          wn * 0.85,
+          wn,
+        );
+        ae.setColorAt(ai++, Vr.set("#ffffff"));
+        flashes++;
+      }
+      if (nt.muzzleFlash > 0 && ai + 1 < 400) {
+        const mf = nt.muzzleFlash,
+          mx = nt.x + Math.cos(nt.fireDir) * 0.98,
+          mz = nt.z + Math.sin(nt.fireDir) * 0.98,
+          ms = 0.3 + mf * 0.42;
+        Pe(
+          ae,
+          ai,
+          mx,
+          0.42,
+          mz,
+          0,
+          nt.fireDir,
+          0,
+          ms * 1.35,
+          ms * 0.42,
+          ms * 0.6,
+        );
+        ae.setColorAt(ai++, Vr.set(bulletColor(P.weapons.pulse)));
+        Pe(
+          ae,
+          ai,
+          mx,
+          0.42,
+          mz,
+          0,
+          nt.fireDir + Math.PI / 2,
+          0,
+          ms * 1.0,
+          ms * 0.34,
+          ms * 0.46,
+        );
+        ae.setColorAt(ai++, Vr.set("#fff6d8"));
+      }
+      if (nt.castKick > 0 && ai + 1 < 400) {
+        const ck = nt.castKick,
+          cr = 0.55 + (1 - ck) * 1.15;
+        Pe(ae, ai, nt.x, 0.09, nt.z, 0, st * 2, 0, cr, 0.03, cr);
+        ae.setColorAt(ai++, Vr.set(mixHex("#b7faff", groundBase, 0.25)));
+        Pe(ae, ai, nt.x, 0.09, nt.z, 0, -st * 2, 0, cr * 0.62, 0.03, cr * 0.62);
+        ae.setColorAt(ai++, Vr.set("#ffffff"));
+      }
+    }
+    ae.count = ai;
     ae.instanceMatrix.needsUpdate = ae.instanceColor.needsUpdate = true;
     R.visible = Boolean(P.repairBox && !P.repairBox.taken && !V);
     if (R.visible) R.position.set(P.repairBox.x, 0, P.repairBox.z);

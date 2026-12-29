@@ -12,6 +12,21 @@ const Sd = ["#a7ffd1", "#92f3ff", "#c3abff", "#ffb4ec", "#b7faff", "#ffcd86"];
 const renderRandom = (i) => () =>
   (i = (Math.imul(i, 1664525) + 1013904223) >>> 0) / 4294967296;
 
+const parseHex = (hex) => {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+};
+
+const mixHex = (a, b, t) => {
+  const [ar, ag, ab] = parseHex(a);
+  const [br, bg, bb] = parseHex(b);
+  const channel = (x, y) =>
+    Math.round(x + (y - x) * t)
+      .toString(16)
+      .padStart(2, "0");
+  return "#" + channel(ar, br) + channel(ag, bg) + channel(ab, bb);
+};
+
 export {
   districtGlow,
   groundBaseColors,
@@ -19,4 +34,5 @@ export {
   bulletColor,
   Sd,
   renderRandom,
+  mixHex,
 };

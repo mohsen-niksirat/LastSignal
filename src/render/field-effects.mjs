@@ -8,6 +8,8 @@ import {
   RingGeometry,
 } from "../vendor/three.mjs";
 import { MAX_ARCS, MAX_MINES, ARC_LIFE, MINE_LIFE } from "../core/arsenal.mjs";
+import { MAX_DECAL_RINGS } from "../core/combat-juice.mjs";
+import { groundBaseColors, mixHex } from "./palette.mjs";
 
 const amber = "#ffc67b";
 const mint = "#b7faff";
@@ -109,7 +111,7 @@ export function makeFieldEffects(scene) {
   const rings = makeBatch(
     new RingGeometry(0.81, 1, 20).rotateX(-Math.PI / 2),
     new MeshBasicMaterial({ color: "#fff", toneMapped: false }),
-    2 * MAX_MINES + 5,
+    2 * MAX_MINES + 5 + MAX_DECAL_RINGS,
   );
   const strips = makeBatch(
     new BoxGeometry(1, 0.05, 1),
@@ -138,6 +140,22 @@ export function makeFieldEffects(scene) {
         strips.setMatrixAt(strips.count++, matrix.matrix);
       },
     );
+    const decals = run.juice?.decals;
+    if (decals && run.motion && !run.readable) {
+      let added = 0;
+      const base = groundBaseColors[run.map];
+      for (let i = decals.count - 1; i >= 0 && added < MAX_DECAL_RINGS; i--) {
+        const d = decals.at(i);
+        if (d.kind !== "ring") continue;
+        matrix.position.set(d.x, 0.018, d.z);
+        matrix.rotation.y = 0;
+        matrix.scale.set(d.r * 0.9, 1, d.r * 0.9);
+        matrix.updateMatrix();
+        rings.setColorAt(rings.count, tint.set(mixHex(d.color, base, 0.55)));
+        rings.setMatrixAt(rings.count++, matrix.matrix);
+        added++;
+      }
+    }
     if (rings.count)
       rings.instanceColor.needsUpdate = rings.instanceMatrix.needsUpdate = true;
     if (strips.count) strips.instanceMatrix.needsUpdate = true;

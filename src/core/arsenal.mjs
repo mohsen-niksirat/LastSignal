@@ -46,6 +46,7 @@ export class Arsenal {
       run.notify("mineRestore");
     }
     run.blast(mine.x, mine.z, "#ffb773", 10);
+    run.juice?.explosion(run, mine.x, mine.z, radius, "#ffb773");
     run.notify("mineBlast");
   }
   strike(run, rank, trapRank) {
@@ -89,7 +90,10 @@ export class Arsenal {
         if (near) this.pop(run, near, trapRank);
       }
     }
-    if (hit.length) run.notify("coilArc");
+    if (hit.length) {
+      run.juice?.cast(run, player.x, player.z, "#b7faff");
+      run.notify("coilArc");
+    }
     return hit.length > 0;
   }
   tick(run, dt, allowed) {

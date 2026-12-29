@@ -26,6 +26,10 @@ import { TAU, clamp, hypot, seededRandom } from "./math.mjs";
 
 import { ObjectPool, SpatialGrid } from "./pools.mjs";
 
+import { CombatJuice, KNOCK_TIME, FLASH_TIME } from "./combat-juice.mjs";
+
+import { bulletColor } from "../render/palette.mjs";
+
 import { enemies, enemyHitColors } from "../data/enemies.mjs";
 
 import { upgrades, evolutions, novaRadius } from "../data/upgrades.mjs";
@@ -57,6 +61,7 @@ const Run = class {
         POOL_CAPACITY.enemy,
       )),
       (this.motion = !0),
+      (this.juice = new CombatJuice()),
       this.reset(0, 0, 1));
   }
   reset(t, e, n, loadoutId = starterId, night = false, extras = {}) {
@@ -139,6 +144,7 @@ const Run = class {
       (this.seed = n),
       (this.rng = seededRandom(n)),
       (this.fxRng = seededRandom((n ^ 2176141937) >>> 0)),
+      this.juice.reset(n),
       (this.info = this.patrol
         ? { ...districts[t], duration: PATROL_OPEN }
         : this.sequence
@@ -173,6 +179,9 @@ const Run = class {
         blink: 0,
         fireFx: 0,
         fireDir: 0,
+        recoilKick: 0,
+        muzzleFlash: 0,
+        castKick: 0,
         fitFx: 0,
         fitKind: 0,
         fitSignature: false,
@@ -346,6 +355,8 @@ const Run = class {
         lookX: 0,
         lookZ: 0,
         hit: 0,
+        flash: 0,
+        knock: 0,
         impactX: 0,
         impactZ: 0,
         weak: false,
@@ -398,42 +409,45 @@ const Run = class {
     }
     a && (a.v += s);
   }
-  kill(t) {
+  kill(t, sourceX = this.player.x, sourceZ = this.player.z) {
     if (this.practice && t.alive) {
       this.blast(t.x, t.z, "#a5ffe7", 7);
       this.practice.defeatedTarget(this, t);
       this.enemies.put(t);
       return;
     }
-    t.alive &&
-      (this.kills++,
-      (this.points += t.big ? 400 : 10),
-      this.blast(
-        t.x,
-        t.z,
-        t.big ? "#ffc387" : enemyHitColors[t.type],
-        t.big ? 32 : 7,
-      ),
-      t.big
-        ? ((this.boss = null),
-          (this.bossCycle = null),
-          (this.complete = !0),
-          (this.coins += this.rewardless ? 0 : this.info.reward[0]),
-          (this.gems += this.rewardless ? 0 : this.info.reward[1]),
-          this.notify("clear"))
-        : (this.incident?.win(this, t),
-          this.drop(t.x, t.z, 0, t.type === 6 ? 7 : t.type === 1 ? 3 : 2),
-          !this.rewardless &&
-            this.rng() < 0.37 &&
-            this.drop(
-              clamp(t.x + 0.4, 0.4, ARENA_SIZE - 0.4),
-              clamp(t.z + 0.29, 0.4, ARENA_SIZE - 0.4),
-              1,
-              t.type === 3 ? 2 : 1,
-            ),
-          this.kills % 19 === 0 && this.drop(t.x - 0.16, t.z + 0.21, 2, 17)),
-      t.type === 3 && !t.big && this.pendingSplit.push([t.x, t.z]),
-      this.enemies.put(t));
+    if (!t.alive) return;
+    this.kills++;
+    this.points += t.big ? 400 : 10;
+    this.blast(
+      t.x,
+      t.z,
+      t.big ? "#ffc387" : enemyHitColors[t.type],
+      t.big ? 32 : 7,
+    );
+    this.juice.finisher(this, t, sourceX, sourceZ);
+    if (t.big) {
+      this.boss = null;
+      this.bossCycle = null;
+      this.complete = true;
+      this.coins += this.rewardless ? 0 : this.info.reward[0];
+      this.gems += this.rewardless ? 0 : this.info.reward[1];
+      this.notify("clear");
+    } else {
+      this.incident?.win(this, t);
+      this.drop(t.x, t.z, 0, t.type === 6 ? 7 : t.type === 1 ? 3 : 2);
+      if (!this.rewardless && this.rng() < 0.37)
+        this.drop(
+          clamp(t.x + 0.4, 0.4, ARENA_SIZE - 0.4),
+          clamp(t.z + 0.29, 0.4, ARENA_SIZE - 0.4),
+          1,
+          t.type === 3 ? 2 : 1,
+        );
+      if (this.kills % 19 === 0)
+        this.drop(t.x - 0.16, t.z + 0.21, 2, 17);
+    }
+    if (t.type === 3 && !t.big) this.pendingSplit.push([t.x, t.z]);
+    this.enemies.put(t);
   }
   damage(target, amount, sourceX = this.player.x, sourceZ = this.player.z) {
     if (!target.alive || this.complete) return;
@@ -441,15 +455,7 @@ const Run = class {
     target.hp -= amount * (target.big ? (exposed ? 1.7 : 0.58) : 1);
     target.weak = !!exposed;
     target.hit = 0.125;
-    if (this.motion && !target.big) {
-      const dx = target.x - sourceX;
-      const dz = target.z - sourceZ;
-      const d = hypot(dx, dz) || 1;
-      const strength =
-        target.type === 6 ? 0.095 : Math.min(0.25, 0.1 + amount / 390);
-      target.impactX = (dx / d) * strength;
-      target.impactZ = (dz / d) * strength;
-    }
+    this.juice.hit(this, target, amount, sourceX, sourceZ);
     if (this.elapsed >= this.hitCueAt) {
       this.hitCueAt = this.elapsed + (exposed ? 0.21 : 0.14);
       this.notify("enemyImpact", {
@@ -461,7 +467,7 @@ const Run = class {
         pan: clamp((target.x - this.player.x) / 10, -0.6, 0.6),
       });
     }
-    if (target.hp <= 0) this.kill(target);
+    if (target.hp <= 0) this.kill(target, sourceX, sourceZ);
     else if (this.motion)
       this.blast(
         target.x,
@@ -482,6 +488,8 @@ const Run = class {
         this.shield = 0;
         e.grace = 0.34;
         this.blast(e.x, e.z, "#9fffe0", 8);
+        this.juice.kick(-e.dx, -e.dz, 0.08);
+        if (this.motion) this.juice.decal("ring", e.x, e.z, 1.1, "#9fffe0");
         this.markFeedback("shield", 0.48);
         this.notify("shieldBlock");
         return;
@@ -489,6 +497,7 @@ const Run = class {
       ((e.hp = Math.max(0, e.hp - t)),
         (e.grace = 0.98),
         (e.blink = 0.21),
+        this.juice.kick(-e.dx, -e.dz, 0.11),
         this.blast(e.x, e.z, "#ffc595", 10));
       for (let n = 0; n < this.enemies.count; n++) {
         let s = this.enemies.at(n),
@@ -515,9 +524,13 @@ const Run = class {
     let e = this.player,
       n = this.weapons.pulse,
       s = Math.atan2(t.z - e.z, t.x - e.x);
-    ((e.fireFx = 0.13), (e.fireDir = s));
+    ((e.fireFx = 0.13),
+      (e.fireDir = s),
+      (e.recoilKick = 1),
+      (e.muzzleFlash = 1),
+      this.juice.kick(-Math.cos(s), -Math.sin(s), 0.025 + n * 0.012));
     for (let r of n >= 4 ? [-0.11, 0.11] : [0]) {
-      let a = s + r,
+      let a = s + r + this.juice.spread(),
         o = this.bullets.take();
       if (!o) break;
       let l = 16 + n * 0.65;
@@ -554,6 +567,7 @@ const Run = class {
     }
   }
   update(t, e, n) {
+    this.juice.tick(this, t);
     if (this.complete || this.defeated) return;
     ((this.elapsed += t), (this.anim += t));
     if (this.daily && this.elapsed >= DAILY_LIMIT) {
@@ -575,6 +589,9 @@ const Run = class {
       a = 0.78;
     this.shield = Math.max(0, this.shield - t);
     ((s.fireFx = Math.max(0, s.fireFx - t)),
+      (s.recoilKick = Math.max(0, s.recoilKick - t * 9)),
+      (s.muzzleFlash = Math.max(0, s.muzzleFlash - t * 7.5)),
+      (s.castKick = Math.max(0, s.castKick - t * 5)),
       (s.fitFx = Math.max(0, s.fitFx - t)),
       (s.pickupFx = Math.max(0, s.pickupFx - t)),
       (s.nova = Math.max(0, s.nova - t)),
@@ -710,6 +727,8 @@ const Run = class {
     for (let h = 0; h < this.enemies.count; h++) {
       let u = this.enemies.at(h);
       u.hit = Math.max(0, u.hit - t);
+      u.flash = Math.max(0, u.flash - t);
+      u.knock = Math.max(0, u.knock - t);
       let d = s.x - u.x,
         g = s.z - u.z,
         x = Math.max(1e-4, hypot(d, g));
@@ -847,6 +866,15 @@ const Run = class {
             u.z < 0 ||
             u.z > ARENA_SIZE)
         ) {
+          if (u.x < 0 || u.x > ARENA_SIZE || u.z < 0 || u.z > ARENA_SIZE)
+            this.juice.wallHit(
+              this,
+              u.x,
+              u.z,
+              u.vx,
+              u.vz,
+              bulletColor(u.rank, u.rapid),
+            );
           this.bullets.put(u);
           continue;
         }
@@ -895,7 +923,9 @@ const Run = class {
             hypot(m.x - g, m.z - x) < m.r + 0.34 + 0.18 * this.weapons.drone &&
             ((_ = !0), this.damage(m, 11 + 5 * this.weapons.drone, g, x));
         }),
-          _ && this.notify("drone", Math.cos(u) * 0.51));
+          _ &&
+            (this.juice.spark(this, g, x, s.x - g, s.z - x, "#c7a4ff", 2, 2.4),
+            this.notify("drone", Math.cos(u) * 0.51)));
       }
       if (
         (!this.duty?.silent || this.boss) &&
@@ -904,6 +934,12 @@ const Run = class {
       ) {
         ((this.novaWait = 5.2 - this.weapons.nova * 0.46), (s.nova = 0.4));
         let h = novaRadius(this.weapons.nova);
+        s.castKick = 1;
+        this.juice.kick(s.dx, s.dz, 0.11);
+        if (this.motion) {
+          this.juice.decal("ring", s.x, s.z, h * 0.8, "#ffc4ef");
+          this.juice.spark(this, s.x, s.z, s.dx, s.dz, "#ffc4ef", 6, 4.5);
+        }
         let targetsHit = 0;
         (this.grid.visit(s.x, s.z, h + 1.2, (u) => {
           let d = this.enemies.items[u];

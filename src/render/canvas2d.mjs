@@ -15,7 +15,10 @@ import {
   groundBaseColors,
   groundTrimColors,
   renderRandom,
+  mixHex,
 } from "./palette.mjs";
+
+import { KNOCK_TIME, FLASH_TIME, SHAKE_TIME } from "../core/combat-juice.mjs";
 
 function drawBikeLight(i, t, e, n, s) {
   (i.save(), i.translate(t, e), i.rotate(s));
@@ -121,10 +124,27 @@ function makeCanvasView(i) {
       m = d ? (g < x ? 22.2 : 30.2) : _.x,
       v = d ? (g < x ? 6.6 : 6.5) : _.z,
       A = districtGlow[h.map],
-      b = d ? 23.3 : _.x,
-      w = d ? 3.2 : _.z,
-      M = (D) => g / 2 + (D - m) * f,
-      p = (D) => (d ? 0.5 : viewCenter(g, x)) * x + (D - v) * f;
+      juice = h.juice,
+      shaking =
+        !d &&
+        h.motion &&
+        !h.readable &&
+        juice &&
+        juice.shakeTime > 0 &&
+        juice.shakePower > 0,
+      shakeT = shaking ? juice.shakeTime / SHAKE_TIME : 0,
+      shakeAmp = shaking ? juice.shakePower * shakeT * shakeT * f * 1.6 : 0,
+      shakeX = shaking
+        ? (juice.shakeX + Math.sin(h.anim * 211) * 0.22) * shakeAmp
+        : 0,
+      shakeY = shaking
+        ? (juice.shakeZ + Math.cos(h.anim * 173) * 0.22) * shakeAmp
+        : 0,
+      recoil = d ? 0 : (_.recoilKick ?? 0),
+      b = d ? 23.3 : _.x - _.dx * recoil * 0.16,
+      w = d ? 3.2 : _.z - _.dz * recoil * 0.16,
+      M = (D) => g / 2 + (D - m) * f + shakeX,
+      p = (D) => (d ? 0.5 : viewCenter(g, x)) * x + (D - v) * f + shakeY;
     ((e.fillStyle = groundBaseColors[h.map]),
       e.fillRect(0, 0, g, x),
       e.drawImage(o, M(-5.73), p(-5.73), 60.46 * f, 60.46 * f));
@@ -220,12 +240,97 @@ function makeCanvasView(i) {
       );
     }
     paintBossDanger(e, h.dodge ? h.practice : h.bossCycle, M, p, h.readable);
+    if (!d && juice && h.motion && !h.readable) {
+      const base = groundBaseColors[h.map];
+      const decals = juice.decals;
+      for (let i = 0; i < decals.count; i++) {
+        const dc = decals.at(i);
+        const px = M(dc.x),
+          py = p(dc.z);
+        if (!visible(px, py, 40)) continue;
+        e.save();
+        e.translate(px, py);
+        e.rotate(dc.rot);
+        e.globalAlpha = 0.55;
+        if (dc.kind === "ring") {
+          e.strokeStyle = mixHex(dc.color, base, 0.55);
+          e.lineWidth = Math.max(1.5, dc.r * f * 0.085);
+          e.beginPath();
+          e.ellipse(
+            0,
+            0,
+            dc.r * f * 0.9,
+            dc.r * f * 0.9 * dc.stretch,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          e.stroke();
+        } else {
+          e.fillStyle = mixHex(
+            dc.color,
+            base,
+            dc.kind === "scorch" ? 0.25 : 0.62,
+          );
+          e.beginPath();
+          e.ellipse(
+            0,
+            0,
+            dc.r * f * (dc.kind === "splatter" ? 1.05 : 1),
+            dc.r * f * dc.stretch,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          e.fill();
+        }
+        e.restore();
+      }
+      e.globalAlpha = 1;
+      for (let i = 0; i < juice.debris.length; i++) {
+        const b2 = juice.debris[i];
+        const px = M(b2.x),
+          py = p(b2.z);
+        if (!visible(px, py, 12)) continue;
+        e.save();
+        e.translate(px, py);
+        e.rotate(b2.rot);
+        e.fillStyle = mixHex(b2.color, base, 0.35);
+        const s = Math.max(1.2, b2.size * f);
+        e.fillRect(-s, -s * 0.5, s * 2, s);
+        e.restore();
+      }
+      for (let i = 0; i < juice.corpses.length; i++) {
+        const c2 = juice.corpses[i];
+        const px = M(c2.x),
+          py = p(c2.z);
+        if (!visible(px, py, 30)) continue;
+        const fade = Math.min(1, c2.life / 0.16);
+        e.save();
+        e.translate(px, py);
+        e.rotate(c2.rot);
+        e.globalAlpha = 0.85 * fade;
+        e.fillStyle = mixHex(c2.color, base, 0.5);
+        const s = c2.r * f * 1.35 * fade;
+        e.beginPath();
+        e.moveTo(0, -s);
+        e.lineTo(s * 0.8, 0);
+        e.lineTo(0, s);
+        e.lineTo(-s * 0.8, 0);
+        e.closePath();
+        e.fill();
+        e.restore();
+      }
+      e.globalAlpha = 1;
+    }
     for (let D = 0; D < h.enemies.count; D++) {
       let R = h.enemies.at(D),
         recoil =
-          h.motion && !h.readable && R.hit > 0 ? (R.hit / 0.125) ** 2 : 0,
-        F = M(R.x + (R.impactX ?? 0) * recoil),
-        z = p(R.z + (R.impactZ ?? 0) * recoil),
+          h.motion && !h.readable && R.knock > 0
+            ? (R.knock / KNOCK_TIME) ** 1.6
+            : 0,
+        F = M(R.x + (R.impactX ?? 0) * recoil * 1.8),
+        z = p(R.z + (R.impactZ ?? 0) * recoil * 1.8),
         Y = R.r * f;
       if (!visible(F, z, Math.max(12, Y * 2.2))) continue;
       if (R.big) {
@@ -312,6 +417,16 @@ function makeCanvasView(i) {
                 ),
           ));
       }
+      if (!d && h.motion && !h.readable && R.flash > 0) {
+        const fr = Y * (R.big ? 1.25 : 1.55);
+        e.save();
+        e.globalAlpha = Math.min(1, R.flash / FLASH_TIME);
+        e.translate(F, z);
+        e.rotate(Math.PI / 4);
+        e.fillStyle = "#ffffff";
+        e.fillRect(-fr * 0.62, -fr * 0.62, fr * 1.24, fr * 1.24);
+        e.restore();
+      }
       if (!d && h.motion && R.hit > 0.02)
         L(
           R.x,
@@ -342,6 +457,21 @@ function makeCanvasView(i) {
         F = Math.hypot(R.vx, R.vz) || 1,
         z = R.rank >= 3 ? 1.05 : 0.55;
       if (!visible(M(R.x), p(R.z), 2 * f)) continue;
+      if (h.motion && !h.readable) {
+        const trail = z + 0.9 + Math.min(1.4, F * 0.05);
+        e.globalAlpha = 0.42;
+        e.beginPath();
+        e.moveTo(M(R.x - (R.vx / F) * trail), p(R.z - (R.vz / F) * trail));
+        e.lineTo(M(R.x - (R.vx / F) * z), p(R.z - (R.vz / F) * z));
+        e.strokeStyle = mixHex(
+          bulletColor(R.rank, R.rapid),
+          groundBaseColors[h.map],
+          0.42,
+        );
+        e.lineWidth = R.rank >= 4 ? 2.4 : 1.6;
+        e.stroke();
+        e.globalAlpha = 1;
+      }
       (e.beginPath(),
         e.moveTo(M(R.x - (R.vx / F) * z), p(R.z - (R.vz / F) * z)),
         e.lineTo(M(R.x), p(R.z)),
@@ -378,6 +508,44 @@ function makeCanvasView(i) {
         (e.strokeStyle = bulletColor(h.weapons.pulse)),
         e.stroke(),
         (e.lineWidth = 1));
+    }
+    if (!d && h.motion && !h.readable && (_.muzzleFlash ?? 0) > 0) {
+      const mf = _.muzzleFlash,
+        mx = M(_.x + Math.cos(_.fireDir) * 0.95),
+        my = p(_.z + Math.sin(_.fireDir) * 0.95),
+        r = (0.22 + mf * 0.36) * f;
+      e.save();
+      e.translate(mx, my);
+      e.rotate(_.fireDir);
+      e.globalAlpha = 0.9;
+      e.fillStyle = "#fff6d8";
+      e.beginPath();
+      e.moveTo(r * 1.7, 0);
+      e.lineTo(0, -r * 0.55);
+      e.lineTo(-r * 0.5, 0);
+      e.lineTo(0, r * 0.55);
+      e.closePath();
+      e.fill();
+      e.fillStyle = bulletColor(h.weapons.pulse);
+      e.beginPath();
+      e.moveTo(r * 1.2, 0);
+      e.lineTo(0, -r * 0.9);
+      e.lineTo(-r * 0.8, 0);
+      e.lineTo(0, r * 0.9);
+      e.closePath();
+      e.fill();
+      e.restore();
+    }
+    if (!d && h.motion && !h.readable && (_.castKick ?? 0) > 0) {
+      const ck = _.castKick;
+      e.save();
+      e.globalAlpha = Math.min(1, ck) * 0.7;
+      e.strokeStyle = "#b7faff";
+      e.lineWidth = 2.5;
+      e.beginPath();
+      e.arc(M(_.x), p(_.z), (0.55 + (1 - ck) * 1.15) * f, 0, Math.PI * 2);
+      e.stroke();
+      e.restore();
     }
     if (!d && _.fitFx > 0 && !_.fitSignature) {
       let D = _.fitFx / 0.72;
